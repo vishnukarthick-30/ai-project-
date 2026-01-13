@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en"> 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    <script>
+        // Check if user is logged in
+        if (!localStorage.getItem('loggedIn')) {
+            window.location.href = 'login.html';
+        } else {
+            // Update username display
+            const username = localStorage.getItem('username') || 'Admin';
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelector('.username').textContent = username;
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Student Result Management System</h1>
+            </div>
+            <nav class="navbar">
+                <ul>
+                    <li><a href="#" class="nav-link active" data-target="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-target="add-student"><i class="fas fa-user-plus"></i> Add Student</a></li>
+                    <li><a href="#" class="nav-link" data-target="add-result"><i class="fas fa-chart-bar"></i> Add Result</a></li>
+                    <li><a href="#" class="nav-link" data-target="view-results"><i class="fas fa-list"></i> View Results</a></li>
+                    <li><a href="#" class="nav-link" data-target="manage-subjects"><i class="fas fa-book"></i> Manage Subjects</a></li>
+                    <li><a href="login.html" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    <li><a href="register.html" class="nav-link"><i class="fas fa-user-plus"></i> Register</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <div class="avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <span class="username">Admin</span>
+                    <span class="role">System Administrator</span>
+                </div>
+                <button id="logout-btn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+                    <p>Overview of student results and system statistics</p>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Students</h3>
+                            <p class="stat-number" id="total-students">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Subjects</h3>
+                            <p class="stat-number" id="total-subjects">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Results Added</h3>
+                            <p class="stat-number" id="total-results">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Top Performer</h3>
+                            <p class="stat-number" id="top-performer">N/A</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-content">
+                    <div class="recent-activity">
+                        <h3>Recent Activity</h3>
+                        <div class="activity-list" id="activity-list">
+                            <div class="activity-item">
+                                <i class="fas fa-user-plus activity-icon"></i>
+                                <div class="activity-details">
+                                    <p>New student added: John Doe (S001)</p>
+                                    <span class="activity-time">2 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <i class="fas fa-chart-bar activity-icon"></i>
+                                <div class="activity-details">
+                                    <p>Results updated for Jane Smith</p>
+                                    <span class="activity-time">Yesterday</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <i class="fas fa-book activity-icon"></i>
+                                <div class="activity-details">
+                                    <p>Mathematics subject added to system</p>
+                                    <span class="activity-time">2 days ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="performance-chart">
+                        <h3>Overall Performance</h3>
+                        <div class="chart-container">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Student Section -->
+            <section id="add-student" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-plus"></i> Add New Student</h2>
+                    <p>Register a new student in the system</p>
+                </div>
+                
+                <div class="form-container">
+                    <form id="student-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="student-id"><i class="fas fa-id-card"></i> Student ID</label>
+                                <input type="text" id="student-id" required>
+                                <small>Auto-generated if left empty</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="student-name"><i class="fas fa-user"></i> Full Name</label>
+                                <input type="text" id="student-name" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="student-class"><i class="fas fa-building"></i> Class</label>
+                                <select id="student-class" required>
+                                    <option value="">Select Class</option>
+                                    <option value="10">Class 10</option>
+                                    <option value="11">Class 11</option>
+                                    <option value="12">Class 12</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="student-section"><i class="fas fa-users"></i> Section</label>
+                                <select id="student-section" required>
+                                    <option value="">Select Section</option>
+                                    <option value="A">Section A</option>
+                                    <option value="B">Section B</option>
+                                    <option value="C">Section C</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="student-dob"><i class="fas fa-birthday-cake"></i> Date of Birth</label>
+                                <input type="date" id="student-dob" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="student-gender"><i class="fas fa-venus-mars"></i> Gender</label>
+                                <select id="student-gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="student-email"><i class="fas fa-envelope"></i> Email Address</label>
+                            <input type="email" id="student-email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="student-phone"><i class="fas fa-phone"></i> Contact Number</label>
+                            <input type="tel" id="student-phone" pattern="[0-9]{10}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="student-address"><i class="fas fa-map-marker-alt"></i> Address</label>
+                            <textarea id="student-address" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Student
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fas fa-undo"></i> Reset Form
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Add Result Section -->
+            <section id="add-result" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Add Student Result</h2>
+                    <p>Enter marks and calculate grades for students</p>
+                </div>
+                
+                <div class="form-container">
+                    <form id="result-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="result-student"><i class="fas fa-user"></i> Select Student</label>
+                                <select id="result-student" required>
+                                    <option value="">Select Student</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="result-term"><i class="fas fa-calendar-alt"></i> Examination Term</label>
+                                <select id="result-term" required>
+                                    <option value="">Select Term</option>
+                                    <option value="Term 1">Term 1</option>
+                                    <option value="Term 2">Term 2</option>
+                                    <option value="Final">Final Examination</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-book-open"></i> Enter Marks for Subjects</label>
+                            
+                            <div class="marks-container" id="marks-container">
+                                <!-- Marks input fields will be generated here dynamically -->
+                                <div class="marks-row">
+                                    <div class="subject-name">Loading subjects...</div>
+                                    <input type="number" class="marks-input" placeholder="Enter marks" min="0" max="100">
+                                    <span class="grade-display">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-summary">
+                            <div class="summary-item">
+                                <span>Total Marks:</span>
+                                <strong id="total-marks">0</strong>
+                            </div>
+                            <div class="summary-item">
+                                <span>Percentage:</span>
+                                <strong id="percentage">0%</strong>
+                            </div>
+                            <div class="summary-item">
+                                <span>Grade:</span>
+                                <strong id="overall-grade">-</strong>
+                            </div>
+                            <div class="summary-item">
+                                <span>Status:</span>
+                                <strong id="result-status">-</strong>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Result
+                            </button>
+                            <button type="button" id="calculate-btn" class="btn btn-secondary">
+                                <i class="fas fa-calculator"></i> Calculate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- View Results Section -->
+            <section id="view-results" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> View Student Results</h2>
+                    <p>Search and view student result records</p>
+                </div>
+                
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Search by student name or ID...">
+                    </div>
+                    
+                    <div class="filter-options">
+                        <select id="filter-class">
+                            <option value="">All Classes</option>
+                            <option value="10">Class 10</option>
+                            <option value="11">Class 11</option>
+                            <option value="12">Class 12</option>
+                        </select>
+                        
+                        <select id="filter-term">
+                            <option value="">All Terms</option>
+                            <option value="Term 1">Term 1</option>
+                            <option value="Term 2">Term 2</option>
+                            <option value="Final">Final</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="results-table-container">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th>Term</th>
+                                <th>Total Marks</th>
+                                <th>Percentage</th>
+                                <th>Grade</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-table-body">
+                            <!-- Results will be populated here dynamically -->
+                            <tr>
+                                <td colspan="9" class="no-data">No results found. Add some results to see them here.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="result-details-modal" id="result-details-modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Result Details</h3>
+                            <button class="close-modal">&times;</button>
+                        </div>
+                        <div class="modal-body" id="modal-body">
+                            <!-- Result details will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manage Subjects Section -->
+            <section id="manage-subjects" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-book"></i> Manage Subjects</h2>
+                    <p>Add, edit or remove subjects from the system</p>
+                </div>
+                
+                <div class="form-container">
+                    <form id="subject-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="subject-code"><i class="fas fa-code"></i> Subject Code</label>
+                                <input type="text" id="subject-code" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="subject-name"><i class="fas fa-book"></i> Subject Name</label>
+                                <input type="text" id="subject-name" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="subject-class"><i class="fas fa-building"></i> Class</label>
+                                <select id="subject-class" required>
+                                    <option value="">Select Class</option>
+                                    <option value="10">Class 10</option>
+                                    <option value="11">Class 11</option>
+                                    <option value="12">Class 12</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="subject-max-marks"><i class="fas fa-chart-line"></i> Maximum Marks</label>
+                                <input type="number" id="subject-max-marks" value="100" min="1" max="200" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="subject-description"><i class="fas fa-info-circle"></i> Description (Optional)</label>
+                            <textarea id="subject-description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus-circle"></i> Add Subject
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fas fa-undo"></i> Reset Form
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="subjects-list-container">
+                    <h3>Current Subjects</h3>
+                    <div class="subjects-list" id="subjects-list">
+                        <!-- Subjects will be populated here dynamically -->
+                        <div class="no-subjects">
+                            <i class="fas fa-book-open"></i>
+                            <p>No subjects added yet. Add your first subject using the form above.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Student Result Management System &copy; <span id="current-year">2023</span>. All rights reserved.</p>
+            <p class="footer-links">
+                <a href="#"><i class="fas fa-question-circle"></i> Help</a> |
+                <a href="#"><i class="fas fa-cog"></i> Settings</a> |
+                <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle toast-icon"></i>
+            <span class="toast-message">Operation completed successfully!</span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="demo.js"></script>
+</body>
+</html>
